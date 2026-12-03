@@ -206,3 +206,15 @@ test('POST /api/admin/upload/:dataset valida dataset e gestisce upload CSV e JSO
   assert.equal(uploadPharmaciesRes.status, 200);
   assert.equal(uploadPharmaciesRes.body.inserted, 1);
 });
+
+test('POST /api/admin/upload/:dataset rifiuta file oltre 5 MB con 413', async () => {
+  const oversized = Buffer.alloc(5 * 1024 * 1024 + 1, 'a');
+
+  const res = await request(app)
+    .post('/api/admin/upload/medicines')
+    .set('Authorization', `Bearer ${adminToken}`)
+    .attach('file', oversized, 'troppo-grande.csv');
+
+  assert.equal(res.status, 413);
+  assert.equal(typeof res.body.error, 'string');
+});

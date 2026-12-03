@@ -6,10 +6,12 @@ const { requireAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 
-// Configurazione multer con memorizzazione in buffer e limite di dimensione
+// Configurazione multer con memorizzazione in buffer e limite di dimensione.
+// 5 MB: il dataset più grande in data/raw/ (medicines.json) pesa circa 2,3 MB.
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 20 * 1024 * 1024 } // 20 MB
+  limits: { fileSize: MAX_UPLOAD_BYTES }
 });
 
 // Applica il middleware di autorizzazione Admin a tutte le rotte di questo router
