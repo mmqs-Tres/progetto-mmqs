@@ -212,7 +212,7 @@
     filterSelect.addEventListener('change', () => loadReports(filterSelect.value));
     refreshBtn.addEventListener('click', () => loadReports(filterSelect.value));
 
-    loadReports('pending');
+    void loadReports('pending');
   }
 
   /**
@@ -368,7 +368,7 @@
 
       const filterSelect = document.getElementById('reports-filter-status');
       const currentFilter = filterSelect ? filterSelect.value : '';
-      loadReports(currentFilter);
+      void loadReports(currentFilter);
     } catch (err) {
       alert(`Errore nell'aggiornamento dello stato: ${err.message}`);
     }

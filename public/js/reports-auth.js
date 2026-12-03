@@ -93,7 +93,7 @@
   function onSubmit(form, submitButton, action) {
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      run(submitButton, action);
+      void run(submitButton, action);
     });
   }
 
@@ -107,7 +107,7 @@
     renderUserBar();
     renderAdminTab();
     renderAccount();
-    loadReports();
+    void loadReports();
     document.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: { user } }));
   }
 
@@ -284,7 +284,7 @@
     comune.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') {
         event.preventDefault(); // altrimenti invierebbe la segnalazione
-        searchPharmacies();
+        void searchPharmacies();
       }
     });
 
@@ -388,7 +388,7 @@
 
   function deleteReport(report, trigger) {
     if (!window.confirm('Eliminare definitivamente questa segnalazione?')) return;
-    run(trigger, async () => {
+    void run(trigger, async () => {
       await PharmaAPI.request(`/api/reports/${report.id}`, { method: 'DELETE' });
       if (editingReport?.id === report.id) {
         editingReport = null;
@@ -486,7 +486,7 @@
       );
     }
     setUser(null);
-    checkSession();
+    void checkSession();
     // Accesso o uscita da un'altra scheda del browser.
     window.addEventListener('storage', checkSession);
   }

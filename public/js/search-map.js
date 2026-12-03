@@ -20,6 +20,15 @@
 
   const VISIBLE_MEDICINES = 9;
 
+  // Errori di caricamento avviati senza attendere il risultato: li mostra all'utente.
+  function reportLoadError(err) {
+    console.error(err);
+    window.PharmaAPI.showFeedback(
+      err instanceof TypeError ? 'Operazione non riuscita: controlla la connessione e riprova.' : err.message,
+      'error'
+    );
+  }
+
   function escapeHtml(value) {
     if (value === null || value === undefined) return '';
     return String(value)
@@ -241,14 +250,14 @@
     container.querySelectorAll('[data-select-district-comune]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const comune = btn.getAttribute('data-select-district-comune');
-        selectComuneAndSync(comune, true);
+        selectComuneAndSync(comune, true).catch(reportLoadError);
       });
     });
 
     container.querySelectorAll('[data-focus-comune-map]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const comune = btn.getAttribute('data-focus-comune-map');
-        selectComuneAndSync(comune, true);
+        selectComuneAndSync(comune, true).catch(reportLoadError);
         const mapCard = document.getElementById('map-section-card');
         if (mapCard) {
           mapCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -259,7 +268,7 @@
     const clearBtn = container.querySelector('#district-clear-btn');
     if (clearBtn) {
       clearBtn.addEventListener('click', () => {
-        selectComuneAndSync('', false);
+        selectComuneAndSync('', false).catch(reportLoadError);
       });
     }
   }
@@ -852,7 +861,7 @@
       medicineInput.addEventListener('input', () => {
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => {
-          loadMedicines();
+          loadMedicines().catch(reportLoadError);
         }, 240);
       });
     }
