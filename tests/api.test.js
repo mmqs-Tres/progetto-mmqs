@@ -63,6 +63,11 @@ test('GET /api/health restituisce stato ok', async () => {
   assert.equal(res.body.service, 'PharmaPuglia OpenCare');
 });
 
+test('le risposte non espongono la versione di Express (X-Powered-By assente)', async () => {
+  const res = await request(app).get('/api/health');
+  assert.equal(res.headers['x-powered-by'], undefined);
+});
+
 // --- Autenticazione ---
 
 test('register crea sempre un cittadino e ignora il ruolo richiesto', async () => {

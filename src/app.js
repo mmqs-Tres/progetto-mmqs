@@ -8,6 +8,9 @@ const adminRoutes = require('./routes/admin.routes');
 
 const app = express();
 
+// Nasconde l'header X-Powered-By: non rivela al client il software e la versione di Express.
+app.disable('x-powered-by');
+
 // Origini esterne usate dal frontend: Leaflet (unpkg), Google Fonts e tile OpenStreetMap.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
