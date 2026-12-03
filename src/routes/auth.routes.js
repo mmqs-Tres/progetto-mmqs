@@ -10,7 +10,9 @@ const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_BYTES = 72; // bcrypt ignora i byte successivi
 const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 254;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Il dominio è diviso in etichette separate da punti, senza punti dentro ciascuna etichetta:
+// così ogni carattere può essere letto in un solo modo e la verifica resta lineare (no ReDoS).
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 // Confrontato quando l'email non esiste, così il tempo di risposta non lo rivela.
 const DUMMY_HASH = bcrypt.hashSync('utente-inesistente', BCRYPT_COST);
