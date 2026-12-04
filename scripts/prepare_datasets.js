@@ -333,7 +333,7 @@ function processAll() {
     const priceRaw = (r['Prezzo Pubblico 16 novembre 2026'] || r['Prezzo riferimento SSN'] || '')
       .replace(/[^\d,\.]/g, '')
       .replace(',', '.');
-    const price = parseFloat(priceRaw) || 0.0;
+    const price = Number.parseFloat(priceRaw) || 0.0;
 
     const diffRaw = (r['Differenza'] || '').replace(/[^\d,\.]/g, '').replace(',', '.');
     const diff = parseFloat(diffRaw) || 0.0;
