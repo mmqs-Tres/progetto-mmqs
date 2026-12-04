@@ -248,7 +248,7 @@
     container.querySelectorAll('[data-focus-comune-map]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const comune = btn.getAttribute('data-focus-comune-map');
-        selectComuneAndSync(comune, true);
+        selectComuneAndSync(comune, true).catch((err) => window.PharmaAPI.showFeedback(err.message || 'Errore durante il caricamento dei dati del comune.', 'error'));
         const mapCard = document.getElementById('map-section-card');
         if (mapCard) {
           mapCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
