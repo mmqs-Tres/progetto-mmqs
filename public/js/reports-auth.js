@@ -107,7 +107,7 @@
     renderUserBar();
     renderAdminTab();
     renderAccount();
-    loadReports();
+    void loadReports(); // loadReports gestisce già gli errori nel proprio try/catch
     document.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: { user } }));
   }
 
