@@ -29,7 +29,7 @@ function cleanStr(val) {
 function parseNum(val, defaultVal = null) {
   if (val === null || val === undefined) return defaultVal;
   const cleaned = String(val).replace(/[^\d,\.-]/g, '').replace(',', '.').trim();
-  const n = parseFloat(cleaned);
+  const n = Number.parseFloat(cleaned);
   return isNaN(n) ? defaultVal : n;
 }
 
