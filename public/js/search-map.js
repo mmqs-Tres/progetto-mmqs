@@ -259,7 +259,7 @@
     const clearBtn = container.querySelector('#district-clear-btn');
     if (clearBtn) {
       clearBtn.addEventListener('click', () => {
-        selectComuneAndSync('', false);
+        selectComuneAndSync('', false).catch((err) => window.PharmaAPI.showFeedback(err.message || 'Errore durante il caricamento dei distretti ASL.', 'error'));
       });
     }
   }
