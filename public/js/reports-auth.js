@@ -284,7 +284,7 @@
     comune.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') {
         event.preventDefault(); // altrimenti invierebbe la segnalazione
-        searchPharmacies();
+        void searchPharmacies(); // searchPharmacies gestisce già gli errori nel proprio try/catch
       }
     });
 
