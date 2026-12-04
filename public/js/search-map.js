@@ -241,7 +241,7 @@
     container.querySelectorAll('[data-select-district-comune]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const comune = btn.getAttribute('data-select-district-comune');
-        selectComuneAndSync(comune, true);
+        selectComuneAndSync(comune, true).catch((err) => window.PharmaAPI.showFeedback(err.message || 'Errore durante il caricamento dei dati del comune.', 'error'));
       });
     });
 
