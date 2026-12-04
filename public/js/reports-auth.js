@@ -93,7 +93,7 @@
   function onSubmit(form, submitButton, action) {
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      run(submitButton, action);
+      void run(submitButton, action); // run gestisce già gli errori nel proprio try/catch
     });
   }
 
