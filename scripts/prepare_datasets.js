@@ -291,7 +291,7 @@ function processAll() {
     const comuneUpper = normalizeComune(r.comune);
     const latStr = (r.latitudine || '').replace(',', '.').trim();
     const lngStr = (r.longitudine || '').replace(',', '.').trim();
-    const lat = parseFloat(latStr);
+    const lat = Number.parseFloat(latStr);
     const lng = parseFloat(lngStr);
 
     pharmaciesList.push({
