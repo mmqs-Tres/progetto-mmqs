@@ -8,6 +8,8 @@ const adminRoutes = require('./routes/admin.routes');
 
 const app = express();
 
+app.disable('x-powered-by');
+
 // Origini esterne usate dal frontend: Leaflet (unpkg), Google Fonts e tile OpenStreetMap.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
