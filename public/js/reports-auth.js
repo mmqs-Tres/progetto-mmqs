@@ -486,7 +486,7 @@
       );
     }
     setUser(null);
-    checkSession();
+    void checkSession(); // checkSession gestisce già gli errori nel proprio try/catch
     // Accesso o uscita da un'altra scheda del browser.
     window.addEventListener('storage', checkSession);
   }
