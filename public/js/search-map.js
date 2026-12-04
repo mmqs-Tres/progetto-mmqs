@@ -852,7 +852,7 @@
       medicineInput.addEventListener('input', () => {
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => {
-          loadMedicines();
+          loadMedicines().catch((err) => window.PharmaAPI.showFeedback(err.message || 'Errore durante la ricerca dei farmaci.', 'error'));
         }, 240);
       });
     }
