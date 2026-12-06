@@ -336,7 +336,7 @@ function processAll() {
     const price = Number.parseFloat(priceRaw) || 0.0;
 
     const diffRaw = (r['Differenza'] || '').replace(/[^\d,\.]/g, '').replace(',', '.');
-    const diff = parseFloat(diffRaw) || 0.0;
+    const diff = Number.parseFloat(diffRaw) || 0.0;
 
     const holder = (r.Ditta || '').trim();
     const commercialName = (r.Farmaco || '').trim();
