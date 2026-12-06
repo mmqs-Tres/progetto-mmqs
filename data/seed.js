@@ -165,7 +165,7 @@ function runSeed(dbInstance) {
           active_ingredient: row.active_ingredient,
           atc_code: row.atc_code || null,
           holder: row.holder || null,
-          price: parseFloat(row.price) || null, // un prezzo assente non deve sembrare il più basso
+          price: Number.parseFloat(row.price) || null, // un prezzo assente non deve sembrare il più basso
           is_generic: row.is_generic ? 1 : 0,
           prescription_required: row.prescription_required !== undefined ? (row.prescription_required ? 1 : 0) : 1
         });
