@@ -388,7 +388,7 @@
 
   function deleteReport(report, trigger) {
     if (!window.confirm('Eliminare definitivamente questa segnalazione?')) return;
-    run(trigger, async () => {
+    void run(trigger, async () => { // run gestisce già gli errori nel proprio try/catch
       await PharmaAPI.request(`/api/reports/${report.id}`, { method: 'DELETE' });
       if (editingReport?.id === report.id) {
         editingReport = null;
