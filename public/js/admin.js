@@ -212,7 +212,7 @@
     filterSelect.addEventListener('change', () => loadReports(filterSelect.value));
     refreshBtn.addEventListener('click', () => loadReports(filterSelect.value));
 
-    loadReports('pending');
+    void loadReports('pending'); // loadReports gestisce già gli errori nel proprio try/catch
   }
 
   /**
