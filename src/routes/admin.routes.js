@@ -9,7 +9,7 @@ const router = express.Router();
 // Configurazione multer con memorizzazione in buffer e limite di dimensione
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 20 * 1024 * 1024 } // 20 MB
+  limits: { fileSize: 5 * 1024 * 1024 } // 5 MB
 });
 
 // Applica il middleware di autorizzazione Admin a tutte le rotte di questo router
