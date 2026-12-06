@@ -240,11 +240,13 @@ test('gli errori di formato e di caricamento hanno messaggi in italiano', async 
   assert.equal(wrongField.status, 400);
 });
 
-test('la pagina ha una CSP senza script inline e Leaflet con integrity', async () => {
+test('la pagina ha una CSP senza script inline e Leaflet locale con integrity', async () => {
   const res = await request(app).get('/');
   assert.equal(res.status, 200);
-  assert.match(res.headers['content-security-policy'], /script-src 'self' https:\/\/unpkg\.com;/);
+  assert.match(res.headers['content-security-policy'], /script-src 'self';/);
   assert.doesNotMatch(res.headers['content-security-policy'], /unsafe-inline/);
   assert.equal(res.text.match(/integrity="sha256-/g).length, 2);
   assert.doesNotMatch(res.text, /<script>|\sstyle="|\son\w+="/);
+  const leafletRes = await request(app).get('/vendor/leaflet/leaflet.js');
+  assert.equal(leafletRes.status, 200);
 });
