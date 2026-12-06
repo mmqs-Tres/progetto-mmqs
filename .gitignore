@@ -162,6 +162,9 @@ Thumbs.db
 # Temporary uploads
 uploads/
 
+# Certificati TLS locali
+certs/
+
 # Coding agents local settings
 .claude/settings.local.json
 
