@@ -7,12 +7,13 @@ const searchRoutes = require('./routes/search.routes');
 const adminRoutes = require('./routes/admin.routes');
 
 const app = express();
+app.disable('x-powered-by');
 
-// Origini esterne usate dal frontend: Leaflet (unpkg), Google Fonts e tile OpenStreetMap.
+// Origini esterne usate dal frontend: Google Fonts e tile OpenStreetMap (Leaflet è servito localmente).
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' https://unpkg.com",
-  "style-src 'self' https://unpkg.com https://fonts.googleapis.com",
+  "script-src 'self'",
+  "style-src 'self' https://fonts.googleapis.com",
   "font-src https://fonts.gstatic.com",
   "img-src 'self' data: https://*.tile.openstreetmap.org",
   "object-src 'none'",
@@ -31,6 +32,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Static frontend files
+app.use('/vendor/leaflet', express.static(path.join(__dirname, '..', 'node_modules', 'leaflet', 'dist')));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // Healthcheck

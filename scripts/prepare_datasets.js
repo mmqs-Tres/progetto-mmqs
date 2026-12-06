@@ -266,8 +266,8 @@ function processAll() {
     const comuneUpper = normalizeComune(r.comune);
     const latStr = (r.latitudine || '').replace(',', '.').trim();
     const lngStr = (r.longitudine || '').replace(',', '.').trim();
-    const lat = parseFloat(latStr);
-    const lng = parseFloat(lngStr);
+    const lat = Number.parseFloat(latStr);
+    const lng = Number.parseFloat(lngStr);
 
     pharmaciesList.push({
       ministry_code: code,
@@ -277,8 +277,8 @@ function processAll() {
       comune: normalizeTitle(comuneUpper),
       provincia: (r.sigla_provincia || '').trim().toUpperCase(),
       cap: (r.cap || '').trim(),
-      lat: !isNaN(lat) && lat > 39 && lat < 43 ? lat : null,
-      lng: !isNaN(lng) && lng > 14 && lng < 19 ? lng : null,
+      lat: !Number.isNaN(lat) && lat > 39 && lat < 43 ? lat : null,
+      lng: !Number.isNaN(lng) && lng > 14 && lng < 19 ? lng : null,
       district_comune: normalizeTitle(comuneUpper)
     });
   }
@@ -291,8 +291,8 @@ function processAll() {
     const comuneUpper = normalizeComune(r.comune);
     const latStr = (r.latitudine || '').replace(',', '.').trim();
     const lngStr = (r.longitudine || '').replace(',', '.').trim();
-    const lat = parseFloat(latStr);
-    const lng = parseFloat(lngStr);
+    const lat = Number.parseFloat(latStr);
+    const lng = Number.parseFloat(lngStr);
 
     pharmaciesList.push({
       ministry_code: code,
@@ -302,8 +302,8 @@ function processAll() {
       comune: normalizeTitle(comuneUpper),
       provincia: (r.sigla_provincia || '').trim().toUpperCase(),
       cap: (r.cap || '').trim(),
-      lat: !isNaN(lat) && lat > 39 && lat < 43 ? lat : null,
-      lng: !isNaN(lng) && lng > 14 && lng < 19 ? lng : null,
+      lat: !Number.isNaN(lat) && lat > 39 && lat < 43 ? lat : null,
+      lng: !Number.isNaN(lng) && lng > 14 && lng < 19 ? lng : null,
       district_comune: normalizeTitle(comuneUpper)
     });
   }
@@ -333,7 +333,7 @@ function processAll() {
     const priceRaw = (r['Prezzo Pubblico 16 novembre 2026'] || r['Prezzo riferimento SSN'] || '')
       .replace(/[^\d,\.]/g, '')
       .replace(',', '.');
-    const price = parseFloat(priceRaw) || 0.0;
+    const price = Number.parseFloat(priceRaw) || 0.0;
 
     const diffRaw = (r['Differenza'] || '').replace(/[^\d,\.]/g, '').replace(',', '.');
     const diff = Number.parseFloat(diffRaw) || 0.0;
