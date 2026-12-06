@@ -278,7 +278,7 @@ function processAll() {
       provincia: (r.sigla_provincia || '').trim().toUpperCase(),
       cap: (r.cap || '').trim(),
       lat: !Number.isNaN(lat) && lat > 39 && lat < 43 ? lat : null,
-      lng: !isNaN(lng) && lng > 14 && lng < 19 ? lng : null,
+      lng: !Number.isNaN(lng) && lng > 14 && lng < 19 ? lng : null,
       district_comune: normalizeTitle(comuneUpper)
     });
   }
