@@ -267,7 +267,7 @@ function processAll() {
     const latStr = (r.latitudine || '').replace(',', '.').trim();
     const lngStr = (r.longitudine || '').replace(',', '.').trim();
     const lat = Number.parseFloat(latStr);
-    const lng = parseFloat(lngStr);
+    const lng = Number.parseFloat(lngStr);
 
     pharmaciesList.push({
       ministry_code: code,
