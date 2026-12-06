@@ -188,26 +188,97 @@ function normalizeTitle(s) {
     .join(' ');
 }
 
+// Lettura di un CSV ufficiale (separatore ';') dalla cartella dataset/
+function readDatasetCsv(fileName, encoding, options = {}) {
+  const content = fs.readFileSync(path.join(__dirname, '..', 'dataset', fileName), encoding);
+  return parse(content, {
+    delimiter: ';',
+    columns: true,
+    skip_empty_lines: true,
+    ...options
+  });
+}
+
+// Un presidio è attivo in Puglia se la regione è PUGLIA e non ha data di fine validità
+function isActivePugliaRecord(r) {
+  return r.regione === 'PUGLIA' && r.data_fine_validita === '-';
+}
+
+// Coordinate con virgola decimale: valide solo se comprese nell'intervallo indicato
+function parseCoordinate(raw, min, max) {
+  const value = Number.parseFloat((raw || '').replace(',', '.').trim());
+  return !Number.isNaN(value) && value > min && value < max ? value : null;
+}
+
+// Importo in euro con simboli e separatori vari: 0 se non interpretabile
+function parseAmount(raw) {
+  const cleaned = (raw || '').replace(/[^\d,\.]/g, '').replace(',', '.');
+  return Number.parseFloat(cleaned) || 0.0;
+}
+
+function writeJson(rawDir, fileName, data) {
+  fs.writeFileSync(path.join(rawDir, fileName), JSON.stringify(data, null, 2), 'utf8');
+}
+
+function toCsv(rows, headers) {
+  const lines = [headers.join(',')];
+  for (const r of rows) {
+    lines.push(headers.map(h => {
+      let val = r[h] === null || r[h] === undefined ? '' : String(r[h]);
+      if (val.includes(',') || val.includes('"') || val.includes('\n')) {
+        val = `"${val.replace(/"/g, '""')}"`;
+      }
+      return val;
+    }).join(','));
+  }
+  return lines.join('\n');
+}
+
+// Campione di 5 righe per i test di upload Admin
+function writeSampleCsv(rawDir, fileName, rows, headers) {
+  fs.writeFileSync(path.join(rawDir, fileName), toCsv(rows.slice(0, 5), headers), 'utf8');
+}
+
+// Campi del CSV ministeriale per farmacie e parafarmacie
+const PRESIDIO_SOURCES = {
+  farmacia: {
+    type: 'farmacia',
+    codeField: 'cod_farmacia',
+    nameField: 'descrizione_farmacia',
+    defaultName: 'Farmacia'
+  },
+  parafarmacia: {
+    type: 'parafarmacia',
+    codeField: 'codice_identificativo_sito',
+    nameField: 'sito_logistico',
+    defaultName: 'Parafarmacia'
+  }
+};
+
+function buildPresidio(row, source) {
+  const comune = normalizeTitle(normalizeComune(row.comune));
+  return {
+    ministry_code: (row[source.codeField] || '').trim(),
+    name: (row[source.nameField] || source.defaultName).trim(),
+    type: source.type,
+    address: (row.indirizzo || '').trim(),
+    comune,
+    provincia: (row.sigla_provincia || '').trim().toUpperCase(),
+    cap: (row.cap || '').trim(),
+    lat: parseCoordinate(row.latitudine, 39, 43),
+    lng: parseCoordinate(row.longitudine, 14, 19),
+    district_comune: comune
+  };
+}
+
 function processAll() {
   console.log('--- Elaborazione Dataset Ufficiali Puglia ---');
 
-  // 1. Lettura Farmacie
-  const farmacieCsv = fs.readFileSync(path.join(__dirname, '..', 'dataset', 'FRM_FARMA_5_20261124.csv'), 'latin1');
-  const farmacieRows = parse(farmacieCsv, {
-    delimiter: ';',
-    columns: true,
-    skip_empty_lines: true
-  });
+  // 1. Lettura Farmacie e Parafarmacie
+  const farmacieRows = readDatasetCsv('FRM_FARMA_5_20261124.csv', 'latin1');
+  const parafarmacieRows = readDatasetCsv('FRM_PFARMA_7_20261124.csv', 'latin1');
 
-  // 2. Lettura Parafarmacie
-  const parafarmacieCsv = fs.readFileSync(path.join(__dirname, '..', 'dataset', 'FRM_PFARMA_7_20261124.csv'), 'latin1');
-  const parafarmacieRows = parse(parafarmacieCsv, {
-    delimiter: ';',
-    columns: true,
-    skip_empty_lines: true
-  });
-
-  // 3. Estrazione Comuni e generazione Districts
+  // 2. Estrazione Comuni e generazione Districts
   const comuniMap = new Map();
 
   function registerComune(comuneRaw, provRaw) {
@@ -233,15 +304,10 @@ function processAll() {
     }
   }
 
-  // Registra da farmacie attive
-  const pugliaFarmacie = farmacieRows.filter(r => r.regione === 'PUGLIA' && r.data_fine_validita === '-');
-  for (const r of pugliaFarmacie) {
-    registerComune(r.comune, r.sigla_provincia);
-  }
-
-  // Registra da parafarmacie attive
-  const pugliaParafarmacie = parafarmacieRows.filter(r => r.regione === 'PUGLIA' && r.data_fine_validita === '-');
-  for (const r of pugliaParafarmacie) {
+  // Registra da farmacie e parafarmacie attive
+  const pugliaFarmacie = farmacieRows.filter(isActivePugliaRecord);
+  const pugliaParafarmacie = parafarmacieRows.filter(isActivePugliaRecord);
+  for (const r of [...pugliaFarmacie, ...pugliaParafarmacie]) {
     registerComune(r.comune, r.sigla_provincia);
   }
 
@@ -254,71 +320,26 @@ function processAll() {
     comuneToDistrictMap.set(d.comune_key, idx + 1); // 1-based per id DB
   });
 
-  // 4. Normalizzazione Presidi (Farmacie e Parafarmacie)
+  // 3. Normalizzazione Presidi (Farmacie e Parafarmacie), senza codici ministeriali duplicati
   const pharmaciesList = [];
   const ministryCodesSeen = new Set();
 
-  for (const r of pugliaFarmacie) {
-    const code = (r.cod_farmacia || '').trim();
-    if (!code || ministryCodesSeen.has(code)) continue;
-    ministryCodesSeen.add(code);
+  const addPresidi = (rows, source) => {
+    for (const row of rows) {
+      const presidio = buildPresidio(row, source);
+      if (!presidio.ministry_code || ministryCodesSeen.has(presidio.ministry_code)) continue;
+      ministryCodesSeen.add(presidio.ministry_code);
+      pharmaciesList.push(presidio);
+    }
+  };
 
-    const comuneUpper = normalizeComune(r.comune);
-    const latStr = (r.latitudine || '').replace(',', '.').trim();
-    const lngStr = (r.longitudine || '').replace(',', '.').trim();
-    const lat = Number.parseFloat(latStr);
-    const lng = Number.parseFloat(lngStr);
-
-    pharmaciesList.push({
-      ministry_code: code,
-      name: (r.descrizione_farmacia || 'Farmacia').trim(),
-      type: 'farmacia',
-      address: (r.indirizzo || '').trim(),
-      comune: normalizeTitle(comuneUpper),
-      provincia: (r.sigla_provincia || '').trim().toUpperCase(),
-      cap: (r.cap || '').trim(),
-      lat: !Number.isNaN(lat) && lat > 39 && lat < 43 ? lat : null,
-      lng: !Number.isNaN(lng) && lng > 14 && lng < 19 ? lng : null,
-      district_comune: normalizeTitle(comuneUpper)
-    });
-  }
-
-  for (const r of pugliaParafarmacie) {
-    const code = (r.codice_identificativo_sito || '').trim();
-    if (!code || ministryCodesSeen.has(code)) continue;
-    ministryCodesSeen.add(code);
-
-    const comuneUpper = normalizeComune(r.comune);
-    const latStr = (r.latitudine || '').replace(',', '.').trim();
-    const lngStr = (r.longitudine || '').replace(',', '.').trim();
-    const lat = Number.parseFloat(latStr);
-    const lng = Number.parseFloat(lngStr);
-
-    pharmaciesList.push({
-      ministry_code: code,
-      name: (r.sito_logistico || 'Parafarmacia').trim(),
-      type: 'parafarmacia',
-      address: (r.indirizzo || '').trim(),
-      comune: normalizeTitle(comuneUpper),
-      provincia: (r.sigla_provincia || '').trim().toUpperCase(),
-      cap: (r.cap || '').trim(),
-      lat: !Number.isNaN(lat) && lat > 39 && lat < 43 ? lat : null,
-      lng: !Number.isNaN(lng) && lng > 14 && lng < 19 ? lng : null,
-      district_comune: normalizeTitle(comuneUpper)
-    });
-  }
+  addPresidi(pugliaFarmacie, PRESIDIO_SOURCES.farmacia);
+  addPresidi(pugliaParafarmacie, PRESIDIO_SOURCES.parafarmacia);
 
   console.log(`Presidi sanitari pugliesi validati: ${pharmaciesList.length} (${pugliaFarmacie.length} farmacie, ${pugliaParafarmacie.length} parafarmacie)`);
 
-  // 5. Lettura e normalizzazione Farmaci
-  const medicinesCsv = fs.readFileSync(path.join(__dirname, '..', 'dataset', 'Lista_farmaci_equivalenti.csv'), 'binary');
-  // Usiamo iconv-lite o parse con encoding corretto
-  const medicinesRows = parse(medicinesCsv, {
-    delimiter: ';',
-    columns: true,
-    skip_empty_lines: true,
-    relax_quotes: true
-  });
+  // 4. Lettura e normalizzazione Farmaci
+  const medicinesRows = readDatasetCsv('Lista_farmaci_equivalenti.csv', 'binary', { relax_quotes: true });
 
   const genericHolders = ['DOC GENERICI', 'EG', 'SANDOZ', 'TEVA', 'ZENTIVA', 'MYLAN', 'AUROBINDO', 'PENSA', 'KRKA', 'SUN', 'HEXAL', 'ACCORD', 'RANBAXY', 'ALMUS', 'EUMEDICA', 'GERMED'];
 
@@ -330,13 +351,8 @@ function processAll() {
     if (!aic || aicSeen.has(aic)) continue;
     aicSeen.add(aic);
 
-    const priceRaw = (r['Prezzo Pubblico 16 novembre 2026'] || r['Prezzo riferimento SSN'] || '')
-      .replace(/[^\d,\.]/g, '')
-      .replace(',', '.');
-    const price = Number.parseFloat(priceRaw) || 0.0;
-
-    const diffRaw = (r['Differenza'] || '').replace(/[^\d,\.]/g, '').replace(',', '.');
-    const diff = Number.parseFloat(diffRaw) || 0.0;
+    const price = parseAmount(r['Prezzo Pubblico 16 novembre 2026'] || r['Prezzo riferimento SSN']);
+    const diff = parseAmount(r['Differenza']);
 
     const holder = (r.Ditta || '').trim();
     const commercialName = (r.Farmaco || '').trim();
@@ -360,50 +376,20 @@ function processAll() {
 
   console.log(`Medicinali validati: ${medicinesList.length}`);
 
-  // 6. Salvataggio in data/raw/
+  // 5. Salvataggio in data/raw/
   const rawDir = path.join(__dirname, '..', 'data', 'raw');
   if (!fs.existsSync(rawDir)) {
     fs.mkdirSync(rawDir, { recursive: true });
   }
 
-  // JSON files
-  fs.writeFileSync(path.join(rawDir, 'districts.json'), JSON.stringify(districtsList, null, 2), 'utf8');
-  fs.writeFileSync(path.join(rawDir, 'pharmacies.json'), JSON.stringify(pharmaciesList, null, 2), 'utf8');
-  fs.writeFileSync(path.join(rawDir, 'medicines.json'), JSON.stringify(medicinesList, null, 2), 'utf8');
+  writeJson(rawDir, 'districts.json', districtsList);
+  writeJson(rawDir, 'pharmacies.json', pharmaciesList);
+  writeJson(rawDir, 'medicines.json', medicinesList);
 
-  // Sample CSVs for admin upload tests
-  function toCsv(rows, headers) {
-    const lines = [headers.join(',')];
-    for (const r of rows) {
-      lines.push(headers.map(h => {
-        let val = r[h] === null || r[h] === undefined ? '' : String(r[h]);
-        if (val.includes(',') || val.includes('"') || val.includes('\n')) {
-          val = `"${val.replace(/"/g, '""')}"`;
-        }
-        return val;
-      }).join(','));
-    }
-    return lines.join('\n');
-  }
-
-  // Sample CSVs
-  fs.writeFileSync(
-    path.join(rawDir, 'sample_districts.csv'),
-    toCsv(districtsList.slice(0, 5), ['comune', 'provincia', 'asl_name', 'district_name', 'district_code']),
-    'utf8'
-  );
-
-  fs.writeFileSync(
-    path.join(rawDir, 'sample_pharmacies.csv'),
-    toCsv(pharmaciesList.slice(0, 5), ['ministry_code', 'name', 'type', 'address', 'comune', 'provincia', 'cap', 'lat', 'lng']),
-    'utf8'
-  );
-
-  fs.writeFileSync(
-    path.join(rawDir, 'sample_medicines.csv'),
-    toCsv(medicinesList.slice(0, 5), ['aic_code', 'commercial_name', 'active_ingredient', 'atc_code', 'holder', 'price', 'is_generic', 'prescription_required']),
-    'utf8'
-  );
+  // Campioni CSV per i test di upload Admin
+  writeSampleCsv(rawDir, 'sample_districts.csv', districtsList, ['comune', 'provincia', 'asl_name', 'district_name', 'district_code']);
+  writeSampleCsv(rawDir, 'sample_pharmacies.csv', pharmaciesList, ['ministry_code', 'name', 'type', 'address', 'comune', 'provincia', 'cap', 'lat', 'lng']);
+  writeSampleCsv(rawDir, 'sample_medicines.csv', medicinesList, ['aic_code', 'commercial_name', 'active_ingredient', 'atc_code', 'holder', 'price', 'is_generic', 'prescription_required']);
 
   console.log('--- File generati con successo in data/raw/ ---');
 }
