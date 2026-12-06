@@ -9,7 +9,7 @@ const router = express.Router();
 // Configurazione multer con memorizzazione in buffer e limite di dimensione
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 20 * 1024 * 1024 } // 20 MB
+  limits: { fileSize: 5 * 1024 * 1024 } // 5 MB
 });
 
 // Applica il middleware di autorizzazione Admin a tutte le rotte di questo router
@@ -29,7 +29,7 @@ function cleanStr(val) {
 function parseNum(val, defaultVal = null) {
   if (val === null || val === undefined) return defaultVal;
   const cleaned = String(val).replace(/[^\d,\.-]/g, '').replace(',', '.').trim();
-  const n = parseFloat(cleaned);
+  const n = Number.parseFloat(cleaned);
   return Number.isNaN(n) ? defaultVal : n;
 }
 
