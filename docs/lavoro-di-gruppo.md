@@ -17,6 +17,7 @@ Verrà utilizzato come fonte diretta per compilare le sezioni **7 (Sviluppo con 
 | PR #7 | `feat/data-ingestion-admin` | Marco (`DarkFury17`) | Gabriele, Jennifer | Mergiata | Dataset ufficiali Puglia, seed DB, upload CSV/JSON Admin e pannello moderazione segnalazioni |
 | PR #8 | `fix/integration-polish` | Gabriele (`Fariguu`) | Marco | Mergiata (approvata da Marco) | Integrazione finale, fix post-merge e verifica end-to-end |
 | [PR #9](https://github.com/mmqs-Tres/progetto-mmqs/pull/9) | `docs/readme-and-screenshots` | Gabriele (`Fariguu`) | Marco, Jennifer | Aperta, in attesa di review | Screenshot finali, stesura completa del `README.md` di consegna e review UX/UI in `review-ux/` |
+| [PR #63](https://github.com/mmqs-Tres/progetto-mmqs/pull/63) | `fix/sonar-duplication-prepare-datasets` | Gabriele (`Fariguu`) | Jennifer | Aperta, in attesa di review | Rimozione del codice duplicato in `scripts/prepare_datasets.js` segnalato da SonarQube, output verificato invariato |
 
 ---
 
