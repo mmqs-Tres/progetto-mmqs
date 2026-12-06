@@ -368,7 +368,7 @@
 
       const filterSelect = document.getElementById('reports-filter-status');
       const currentFilter = filterSelect ? filterSelect.value : '';
-      loadReports(currentFilter);
+      await loadReports(currentFilter);
     } catch (err) {
       alert(`Errore nell'aggiornamento dello stato: ${err.message}`);
     }
